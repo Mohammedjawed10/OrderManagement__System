@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management | Light Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --bg: #fcfdfe;
+            --border: #eef2f6;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .status-pill {
+            padding: 6px 14px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel h2 {
+            font-size: 16px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-sub);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-sizing: border-box;
+            background: #fdfdfd;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            color: var(--text-sub);
+            font-size: 13px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 12px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-NEW {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .badge-PAID {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-CANCELLED {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .row-action {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-link {
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .action-link.delete {
+            color: var(--danger);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Order Management</h1>
+            <div id="connStatus" class="status-pill">System Online</div>
+        </div>
+
+        <div class="grid">
+            <div class="panel">
+                <h2>New Entry</h2>
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label>Customer ID</label>
+                        <input type="number" id="customerId" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Amount ($)</label>
+                        <input type="number" step="0.01" id="totalAmount" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Order Date</label>
+                        <input type="date" id="orderDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Status</label>
+                        <select id="status">
+                            <option value="NEW">New Order</option>
+                            <option value="PAID">Paid</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+                    <button type="submit">Save Order</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Database Records</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderList">
+                        <!-- Ajax data -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'api/orders';
+
+        document.getElementById('orderDate').valueAsDate = new Date();
+
+        window.onload = loadData;
+
+        async function loadData() {
+            try {
+                const res = await fetch(API_BASE);
+                const data = await res.json();
+                const container = document.getElementById('orderList');
+                container.innerHTML = '';
+
+                data.forEach(order => {
+                    container.innerHTML += `
+                        <tr>
+                            <td>${order.orderId}</td>
+                            <td>${order.customerId}</td>
+                            <td>${order.orderDate}</td>
+                            <td>$${order.totalAmount}</td>
+                            <td><span class="badge badge-${order.status}">${order.status}</span></td>
+                            <td class="row-action">
+                                ${order.status === 'NEW' ? `<span class="action-link" onclick="updateStat(${order.orderId}, 'PAID')">Mark Paid</span>` : ''}
+                                <span class="action-link delete" onclick="del(${order.orderId})">Remove</span>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (e) { console.error('Load Error:', e); }
+        }
+
+        document.getElementById('orderForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const cId = document.getElementById('customerId').value;
+            const amt = document.getElementById('totalAmount').value;
+
+            if (!cId || !amt) {
+                alert('Please fill in all fields!');
+                return;
+            }
+
+            const payload = {
+                customerId: parseInt(cId),
+                totalAmount: parseFloat(amt),
+                orderDate: document.getElementById('orderDate').value,
+                status: document.getElementById('status').value
+            };
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    document.getElementById('orderForm').reset();
+                    document.getElementById('orderDate').valueAsDate = new Date();
+                    loadData();
+                } else {
+                    const errorText = await response.text();
+                    alert('Save failed: ' + errorText);
+                    console.error('Server Error:', errorText);
+                }
+            } catch (err) {
+                alert('Network Error: Could not connect to API');
+                console.error('Fetch Error:', err);
+            }
+        };
+
+        async function updateStat(id, status) {
+            await fetch(`${API_BASE}/${id}/status?status=${status}`, { method: 'PUT' });
+            loadData();
+        }
+
+        async function del(id) {
+            if (confirm('Delete Order #' + id + '?')) {
+                await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+                loadData();
+            }
+        }
+    </script>
+</body>
+
+</html>
